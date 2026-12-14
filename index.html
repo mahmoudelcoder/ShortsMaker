@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shorts Maker — حوّل فيديوهاتك الطويلة إلى Shorts احترافية</title>
+  <meta name="description" content="Shorts Maker برنامج ذكي لصناعة مقاطع Shorts احترافية مع تتبع الوجوه، ترجمة متحركة، فلاتر سينمائية، وموسيقى خلفية." />
+  <link rel="icon" type="image/x-icon" href="ShortsMaker.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05060b;
+      --bg-elevated: #0d101b;
+      --surface: rgba(255, 255, 255, 0.035);
+      --surface-hover: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(168, 85, 247, 0.5);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #8b5cf6;
+      --primary-bright: #a855f7;
+      --cyan: #06b6d4;
+      --pink: #ec4899;
+      --green: #22c55e;
+      --radius-lg: 24px;
+      --shadow-glow: 0 25px 80px rgba(139, 92, 246, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Cairo", "Inter", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.ltr {
+      font-family: "Inter", "Cairo", system-ui, -apple-system, sans-serif;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Top Scroll Progress Bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 100;
+      background: linear-gradient(90deg, var(--primary), var(--cyan), var(--pink));
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.08s linear;
+    }
+
+    /* Particle & Ambient Background */
+    #particleCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      pointer-events: none;
+    }
+
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(circle at 50% 18%, black 18%, transparent 78%);
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.36;
+      animation: floatOrb 20s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 540px; height: 540px; background: radial-gradient(circle, #7c3aed, transparent 70%); top: -150px; right: -110px; }
+    .orb-2 { width: 480px; height: 480px; background: radial-gradient(circle, #06b6d4, transparent 70%); top: 32%; left: -150px; animation-delay: -7s; animation-duration: 24s; }
+    .orb-3 { width: 440px; height: 440px; background: radial-gradient(circle, #ec4899, transparent 70%); bottom: -140px; right: 20%; opacity: 0.24; animation-delay: -13s; }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(45px, -40px) scale(1.1); }
+      100% { transform: translate(-35px, 35px) scale(0.94); }
+    }
+
+    .container {
+      width: min(1220px, calc(100% - 40px));
+      margin-inline: auto;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(5, 6, 11, 0.72);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      height: 74px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      box-shadow: 0 8px 26px rgba(139, 92, 246, 0.35);
+      position: relative;
+      overflow: hidden;
+      padding: 4px;
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-icon::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%);
+      transform: translateX(-120%);
+      animation: shimmer 4.2s infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 60% { transform: translateX(-120%); }
+      100% { transform: translateX(120%); }
+    }
+
+    .version-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      color: #d8b4fe;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+
+    .nav-links a {
+      position: relative;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--cyan));
+      transform: scaleX(0);
+      transition: transform 0.25s ease;
+      border-radius: 2px;
+    }
+
+    .nav-links a:hover::after { transform: scaleX(1); }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .lang-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.82rem;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 24px;
+      border-radius: 13px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.25), transparent);
+      transition: left 0.55s ease;
+    }
+
+    .btn:hover::before { left: 130%; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #7c3aed, #a855f7 50%, #06b6d4);
+      background-size: 200% 200%;
+      color: #fff;
+      box-shadow: 0 12px 34px rgba(139, 92, 246, 0.42);
+      animation: gradientShift 6s ease infinite;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 46px rgba(139, 92, 246, 0.58);
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+      backdrop-filter: blur(12px);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-3px);
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-sm { padding: 9px 16px; font-size: 0.86rem; border-radius: 10px; }
+
+    /* Hero */
+    .hero { padding: 72px 0 84px; }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      color: #e9d5ff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.25rem, 4.5vw, 3.7rem);
+      font-weight: 900;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(120deg, #c084fc, #38bdf8, #34d399, #c084fc);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: textShine 6s linear infinite;
+    }
+
+    @keyframes textShine {
+      to { background-position: 200% center; }
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 560px;
+      margin-bottom: 30px;
+    }
+
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 13px; margin-bottom: 34px; }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .hero-meta span { display: inline-flex; align-items: center; gap: 7px; }
+    .hero-meta svg { color: var(--cyan); }
+
+    /* Interactive Feature Showcase Mockup in Hero */
+    .preview-stage { position: relative; perspective: 1300px; }
+
+    .app-card {
+      background: linear-gradient(160deg, rgba(20, 24, 40, 0.94), rgba(9, 11, 20, 0.97));
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 35px 100px rgba(0, 0, 0, 0.72), var(--shadow-glow);
+      transition: transform 0.25s ease-out;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 0%, rgba(168, 85, 247, 0.18), transparent 46%);
+      pointer-events: none;
+    }
+
+    .window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .window-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .window-brand img {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+    }
+
+    .face-mode-switch {
+      display: flex;
+      gap: 4px;
+      background: rgba(255,255,255,0.05);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .face-mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .face-mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .mockup-body {
+      display: grid;
+      grid-template-columns: 1fr 182px;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .feature-highlights {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      justify-content: center;
+    }
+
+    .feat-pill-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .feat-pill-item:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+
+    .feat-pill-item.active {
+      background: rgba(139, 92, 246, 0.18);
+      border-color: rgba(168, 85, 247, 0.55);
+      color: #fff;
+      transform: translateX(-4px);
+    }
+
+    body.ltr .feat-pill-item.active { transform: translateX(4px); }
+
+    .feat-pill-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      background: rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .feat-pill-item.active .feat-pill-dot {
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.7);
+    }
+
+    /* 9:16 Phone Short Preview */
+    .short-frame {
+      aspect-ratio: 9 / 16;
+      border-radius: 20px;
+      background: linear-gradient(160deg, #1e1b4b, #0f172a 55%, #042f2e);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+      transition: filter 0.35s ease;
+    }
+
+    .short-speaker {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(56, 189, 248, 0.38) 0%, transparent 44%),
+        radial-gradient(circle at 50% 72%, rgba(168, 85, 247, 0.3) 0%, transparent 52%);
+    }
+
+    .face-boxes { position: absolute; inset: 0; pointer-events: none; }
+
+    .face-box {
+      position: absolute;
+      border: 2px solid #22c55e;
+      border-radius: 11px;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.38);
+      transition: all 0.4s ease;
+      animation: faceTrack 4s ease-in-out infinite;
+    }
+
+    .face-box::before {
+      content: "FACE";
+      position: absolute;
+      top: -17px;
+      left: 0;
+      font-size: 8px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #22c55e;
+      color: #052e16;
+    }
+
+    .face-1 { top: 20%; left: 50%; width: 76px; height: 84px; transform: translateX(-50%); }
+    .face-2 { top: 22%; left: 26%; width: 52px; height: 60px; transform: translateX(-50%); display: none; animation-delay: -1.2s; }
+    .face-3 { top: 22%; left: 74%; width: 52px; height: 60px; transform: translateX(-50%); display: none; animation-delay: -2.4s; }
+
+    @keyframes faceTrack {
+      0%, 100% { transform: translate(-50%, 0); }
+      35% { transform: translate(-43%, -4px); }
+      70% { transform: translate(-57%, 3px); }
+    }
+
+    .short-tag {
+      position: relative;
+      z-index: 2;
+      align-self: flex-start;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+    }
+
+    /* Live Audio Waveform */
+    .waveform {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 24px;
+      margin-top: auto;
+      margin-bottom: 8px;
+    }
+
+    .waveform span {
+      width: 3px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--cyan), var(--primary-bright));
+      animation: waveBar 1.1s ease-in-out infinite alternate;
+    }
+
+    .waveform span:nth-child(1) { height: 8px; animation-delay: 0.1s; }
+    .waveform span:nth-child(2) { height: 18px; animation-delay: 0.25s; }
+    .waveform span:nth-child(3) { height: 24px; animation-delay: 0.4s; }
+    .waveform span:nth-child(4) { height: 14px; animation-delay: 0.15s; }
+    .waveform span:nth-child(5) { height: 22px; animation-delay: 0.55s; }
+    .waveform span:nth-child(6) { height: 12px; animation-delay: 0.3s; }
+    .waveform span:nth-child(7) { height: 20px; animation-delay: 0.45s; }
+    .waveform span:nth-child(8) { height: 10px; animation-delay: 0.2s; }
+
+    @keyframes waveBar {
+      from { transform: scaleY(0.35); opacity: 0.6; }
+      to { transform: scaleY(1); opacity: 1; }
+    }
+
+    .caption-box {
+      position: relative;
+      z-index: 2;
+      margin-bottom: 8px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 7px 8px;
+      font-size: 0.77rem;
+      font-weight: 800;
+      color: #fde047;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      animation: captionPop 2.4s ease-in-out infinite;
+      transition: all 0.25s ease;
+    }
+
+    @keyframes captionPop {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .floating-chip {
+      position: absolute;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(13, 16, 27, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: floatChip 5s ease-in-out infinite;
+      z-index: 5;
+    }
+
+    .chip-top { top: -18px; left: -18px; }
+    .chip-bottom { bottom: -18px; right: -14px; animation-delay: -2.5s; }
+
+    @keyframes floatChip {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+
+    /* Sections */
+    section { padding: 86px 0; }
+
+    .section-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 54px;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.8rem, 3.3vw, 2.6rem);
+      font-weight: 900;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .section-head p { color: var(--muted); font-size: 1.03rem; }
+
+    /* Spotlight Feature Cards */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(168, 85, 247, 0.14), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .card:hover::after { opacity: 1; }
+
+    .card:hover {
+      transform: translateY(-7px);
+      border-color: var(--border-strong);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45);
+    }
+
+    .icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(6, 182, 212, 0.18));
+      border: 1px solid rgba(168, 85, 247, 0.32);
+      color: #d8b4fe;
+      margin-bottom: 18px;
+    }
+
+    .card h3 { font-size: 1.14rem; font-weight: 800; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.94rem; }
+
+    /* Before / After Comparison Slider */
+    .compare-wrap {
+      position: relative;
+      max-width: 860px;
+      margin-inline: auto;
+      height: 360px;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+      user-select: none;
+      direction: ltr;
+    }
+
+    .compare-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    .compare-before { background: linear-gradient(135deg, #111827, #1f2937); }
+    .compare-after {
+      background: linear-gradient(135deg, #1e1b4b, #0f172a 55%, #064e3b);
+      clip-path: inset(0 0 0 50%);
+    }
+
+    .compare-label {
+      position: absolute;
+      top: 16px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      z-index: 4;
+    }
+
+    .compare-label.left { left: 16px; }
+    .compare-label.right { right: 16px; background: rgba(139, 92, 246, 0.35); border-color: rgba(168, 85, 247, 0.6); }
+
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      background: #fff;
+      box-shadow: 0 0 20px rgba(255,255,255,0.8);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .compare-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #fff;
+      color: #05060b;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.5);
+    }
+
+    .compare-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: ew-resize;
+      z-index: 6;
+    }
+
+    .landscape-mock {
+      width: 82%;
+      max-width: 520px;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      background: #0b0f19;
+      border: 1px solid rgba(255,255,255,0.12);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-align: center;
+      padding: 20px;
+    }
+
+    /* Interactive Effects & Captions Playground */
+    .showcase-box {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 34px;
+      align-items: center;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 12px;
+      margin-bottom: 22px;
+    }
+
+    .pill-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn:hover, .pill-btn.active {
+      background: rgba(139, 92, 246, 0.25);
+      border-color: var(--primary-bright);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .color-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.25);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .color-dot:hover, .color-dot.active { transform: scale(1.18); border-color: #fff; }
+
+    .tag-chip {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.26);
+      color: #a5f3fc;
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+
+    /* CTA Banner */
+    .cta-banner {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.24), rgba(6, 182, 212, 0.16));
+      border: 1px solid rgba(168, 85, 247, 0.38);
+      border-radius: 30px;
+      padding: 58px 36px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-logo {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 18px;
+      border-radius: 18px;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 34px rgba(139, 92, 246, 0.4);
+      display: grid;
+      place-items: center;
+    }
+
+    .cta-logo img { width: 100%; height: 100%; object-fit: contain; }
+
+    .cta-banner h2 {
+      font-size: clamp(1.85rem, 3.5vw, 2.65rem);
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .cta-banner p {
+      color: #cbd5e1;
+      max-width: 580px;
+      margin: 0 auto 30px;
+      font-size: 1.05rem;
+    }
+
+    .cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 38px 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-brand img { width: 24px; height: 24px; border-radius: 6px; }
+
+    .footer-links { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 980px) {
+      .hero-grid, .showcase-box { grid-template-columns: 1fr; }
+      .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+    }
+
+    @media (max-width: 620px) {
+      .grid-3, .grid-4, .mockup-body { grid-template-columns: 1fr; }
+      .short-frame { max-width: 215px; margin-inline: auto; }
+      .floating-chip { display: none; }
+      .compare-wrap { height: 290px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <canvas id="particleCanvas" aria-hidden="true"></canvas>
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-icon">
+          <img src="ShortsMaker.ico" alt="Shorts Maker Icon" />
+        </span>
+        <span>Shorts Maker</span>
+        <span class="version-pill">v1.0.0</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#features" data-i18n="nav_features">المميزات</a>
+        <a href="#compare" data-i18n="nav_compare">قبل وبعد</a>
+        <a href="#effects" data-i18n="nav_effects">التخصيص</a>
+        <a href="https://sqpbj1.s.gy/shortsmakersupport" target="_blank" rel="noopener" data-i18n="nav_support">الدعم الفني</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="lang-btn" id="langToggle" type="button">EN</button>
+        <a class="btn btn-primary btn-sm" href="https://sqpbj1.s.gy/shortsmakerdownload" target="_blank" rel="noopener" data-i18n="nav_download">تحميل البرنامج</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="reveal">
+          <div class="hero-badge">
+            <span class="pulse-dot"></span>
+            <span data-i18n="hero_badge">استوديو متكامل لصناعة الـ Shorts بالذكاء الاصطناعي</span>
+          </div>
+          <h1>
+            <span data-i18n="hero_title_1">قوة ذكية لصناعة</span>
+            <span class="gradient-text" data-i18n="hero_title_2">مقاطع Shorts احترافية</span>
+          </h1>
+          <p data-i18n="hero_desc">
+            كل ما تحتاجه لإنتاج مقاطع عمودية 9:16 تخطف الأنظار: تتبع تلقائي للوجوه، ترجمة متحركة بتصميمك الخاص، فلاتر سينمائية، موسيقى خلفية، واختيار ذكي لأقوى اللحظات في فيديوهاتك.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="https://sqpbj1.s.gy/shortsmakerdownload" target="_blank" rel="noopener">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              <span data-i18n="cta_download">تحميل أحدث إصدار</span>
+            </a>
+            <a class="btn btn-secondary" href="https://sqpbj1.s.gy/shortsmakertutorial" target="_blank" rel="noopener">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+              <span data-i18n="cta_tutorial">شاهد فيديو الشرح</span>
+            </a>
+            <a class="btn btn-secondary" href="https://sqpbj1.s.gy/shortsmakersupport" target="_blank" rel="noopener">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+              <span data-i18n="cta_support">الدعم الفني</span>
+            </a>
+          </div>
+          <div class="hero-meta">
+            <span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+              <span data-i18n="meta_1">تنزيل من يوتيوب حتى 1080p</span>
+            </span>
+            <span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+              <span data-i18n="meta_2">تفريغ صوتي محلي دقيق</span>
+            </span>
+            <span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+              <span data-i18n="meta_3">تشغيل في الخلفية وإدارة الطاقة</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Interactive Feature Showcase in Hero -->
+        <div class="preview-stage reveal" id="tiltStage">
+          <div class="floating-chip chip-top">
+            <span class="pulse-dot"></span>
+            <span data-i18n="chip_top">تتبع تلقائي حتى 3 وجوه</span>
+          </div>
+          <div class="app-card" id="tiltCard">
+            <div class="window-bar">
+              <div class="window-brand">
+                <img src="ShortsMaker.ico" alt="Shorts Maker" />
+                <span>Shorts Maker</span>
+              </div>
+              <div class="face-mode-switch" id="faceSwitch">
+                <button class="face-mode-btn active" type="button" data-faces="1">1 Face</button>
+                <button class="face-mode-btn" type="button" data-faces="2">2 Faces</button>
+                <button class="face-mode-btn" type="button" data-faces="3">3 Faces</button>
+              </div>
+            </div>
+            <div class="mockup-body">
+              <div class="feature-highlights" id="heroFeatures">
+                <div class="feat-pill-item active" data-idx="0">
+                  <span class="feat-pill-dot">🎯</span>
+                  <span data-i18n="hf_1">قص ذكي يتتبع المتحدثين</span>
+                </div>
+                <div class="feat-pill-item" data-idx="1">
+                  <span class="feat-pill-dot">✨</span>
+                  <span data-i18n="hf_2">ترجمة متحركة بألوان وخطوط مخصصة</span>
+                </div>
+                <div class="feat-pill-item" data-idx="2">
+                  <span class="feat-pill-dot">🎬</span>
+                  <span data-i18n="hf_3">فلاتر سينمائية وموسيقى خلفية</span>
+                </div>
+                <div class="feat-pill-item" data-idx="3">
+                  <span class="feat-pill-dot">🤖</span>
+                  <span data-i18n="hf_4">اقتناص أقوى اللقطات بالذكاء الاصطناعي</span>
+                </div>
+              </div>
+
+              <div class="short-frame">
+                <div class="short-speaker"></div>
+                <div class="face-boxes">
+                  <div class="face-box face-1" id="face1"></div>
+                  <div class="face-box face-2" id="face2"></div>
+                  <div class="face-box face-3" id="face3"></div>
+                </div>
+                <span class="short-tag">9:16 • 1080p</span>
+                <div class="waveform" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <div class="caption-box" id="liveCaption">أقوى لقطة في الفيديو 🔥</div>
+              </div>
+            </div>
+          </div>
+          <div class="floating-chip chip-bottom">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2.3"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            <span data-i18n="chip_bottom">9 تصنيفات ذكية للمحتوى</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Grid (Main Focus) -->
+    <section id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker" data-i18n="feat_kicker">مميزات استثنائية</span>
+          <h2 data-i18n="feat_title">كل أدوات صناعة الـ Shorts في برنامج واحد</h2>
+          <p data-i18n="feat_desc">مصمم لصنّاع المحتوى، أصحاب القنوات، والبودكاست لتحويل الفيديوهات الطويلة إلى مقاطع احترافية بأعلى جودة.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card reveal">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <h3 data-i18n="f1_t">تتبع وقص تلقائي للوجوه</h3>
+            <p data-i18n="f1_d">يكتشف المتحدثين بدقة عالية ويدعم إظهار 1 أو 2 أو 3 وجوه في الإطار العمودي تلقائياً.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+            </div>
+            <h3 data-i18n="f2_t">ترجمة (Captions) قابلة للتخصيص</h3>
+            <p data-i18n="f2_d">تحكم كامل في الخط، الحجم، لون النص، خلفية النص وحوافها الدائرية، الموضع العمودي، وحركة الظهور.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            </div>
+            <h3 data-i18n="f3_t">انتقاء أقوى اللحظات بالذكاء الاصطناعي</h3>
+            <p data-i18n="f3_d">يستخرج اللحظات الأكثر جاذبية وتأثيراً مع دعم 9 تصنيفات محتوى مختلفة (كوميدي، تعليمي، نصائح، قصص...).</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </div>
+            <h3 data-i18n="f4_t">موسيقى خلفية، صور ونصوص ثابتة و Outro</h3>
+            <p data-i18n="f4_d">أضف صوت خلفية مع ضبط الصوت والتكرار، صور أو شعارات ثابتة، نصوص مخصصة، وفيديو خاتمة اختياري.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+            </div>
+            <h3 data-i18n="f5_t">تفريغ صوتي فائق الدقة بدون إنترنت</h3>
+            <p data-i18n="f5_d">يحوّل الكلام إلى نصوص بدقة عالية مع خيارات سرعة وجودة متعددة تناسب إمكانيات جهازك.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            </div>
+            <h3 data-i18n="f6_t">تحميل يوتيوب + فلاتر سينمائية</h3>
+            <p data-i18n="f6_d">نزّل من يوتيوب حتى 1080p أو استخدم فيديوهاتك المحلية، مع 5 فلاتر بصرية جاهزة وحفظ تلقائي للإعدادات.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+            </div>
+            <h3 data-i18n="f7_t">مرونة كاملة في استيراد المحتوى</h3>
+            <p data-i18n="f7_d">ابدأ مباشرة من روابط يوتيوب أو فيديوهاتك المحلية أو ملفات النصوص واللقطات المحفوظة مسبقاً.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+            </div>
+            <h3 data-i18n="f8_t">العمل بالخلفية وإدارة الطاقة</h3>
+            <p data-i18n="f8_d">يعمل بهدوء في شريط النظام (System Tray) ويمكنه وضع الجهاز في Sleep أو Hibernate أو Shut down بعد الانتهاء.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>
+            </div>
+            <h3 data-i18n="f9_t">سجل معالجة ومراقبة مباشرة</h3>
+            <p data-i18n="f9_d">متابعة دقيقة لنسبة الإنجاز في كل مرحلة مع سجل تفصيلي وحفظ تلقائي لجميع الإعدادات.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Before / After Interactive Comparison -->
+    <section id="compare">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker" data-i18n="cmp_kicker">شاهد الفرق بنفسك</span>
+          <h2 data-i18n="cmp_title">من فيديو عرضي 16:9 إلى Short عمودي 9:16</h2>
+          <p data-i18n="cmp_desc">اسحب المؤشر للمقارنة بين الفيديو الأصلي والنتيجة النهائية بعد القص الذكي والترجمة المتحركة.</p>
+        </div>
+
+        <div class="compare-wrap reveal" id="compareWrap">
+          <div class="compare-layer compare-before">
+            <span class="compare-label left" data-i18n="cmp_before">الأصل 16:9</span>
+            <div class="landscape-mock">
+              <div>
+                <div style="font-size: 1.4rem; margin-bottom: 6px;">🎬 16:9 Landscape Video</div>
+                <div style="font-size: 0.84rem; opacity: 0.75;">Long Podcast / YouTube Video (60+ mins)</div>
+              </div>
+            </div>
+          </div>
+          <div class="compare-layer compare-after" id="compareAfter">
+            <span class="compare-label right" data-i18n="cmp_after">النتيجة 9:16 + AI</span>
+            <div class="short-frame" style="width: 170px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);">
+              <div class="short-speaker"></div>
+              <div class="face-box face-1"></div>
+              <span class="short-tag">AI Crop • 9:16</span>
+              <div class="waveform" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="caption-box" data-i18n="cmp_cap">ترجمة جاهزة للانتشار 🚀</div>
+            </div>
+          </div>
+          <div class="compare-divider" id="compareDivider">
+            <div class="compare-handle">⇄</div>
+          </div>
+          <input class="compare-range" id="compareRange" type="range" min="10" max="90" value="50" aria-label="Before and after comparison slider" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Effects & Captions Playground -->
+    <section id="effects">
+      <div class="container">
+        <div class="showcase-box reveal">
+          <div>
+            <span class="section-kicker" data-i18n="fx_kicker">جرّب التخصيص</span>
+            <h2 style="font-size: 1.9rem; font-weight: 900; margin-bottom: 10px;" data-i18n="fx_title">تأثيرات بصرية، تخصيص الترجمة، وتصنيفات ذكية</h2>
+            <p style="color: var(--muted);" data-i18n="fx_desc">جرّب الفلاتر البصرية وألوان الترجمة مباشرة، واكتشف التصنيفات الذكية التي يدعمها البرنامج.</p>
+
+            <div style="margin-top: 20px; font-weight: 800; font-size: 0.9rem;" data-i18n="fx_label">معاينة الفلاتر البصرية:</div>
+            <div class="pill-group" id="effectPills">
+              <button class="pill-btn active" type="button" data-filter="none">Original</button>
+              <button class="pill-btn" type="button" data-filter="contrast(1.08) saturate(1.15) sepia(0.18)">Warm Cinematic</button>
+              <button class="pill-btn" type="button" data-filter="contrast(1.12) saturate(0.92) hue-rotate(8deg)">Cool Cinematic</button>
+              <button class="pill-btn" type="button" data-filter="contrast(1.15) saturate(1.5)">Vivid</button>
+              <button class="pill-btn" type="button" data-filter="grayscale(1) contrast(1.12)">Black &amp; White</button>
+              <button class="pill-btn" type="button" data-filter="brightness(0.9) contrast(1.15)">Vignette</button>
+            </div>
+
+            <div style="font-weight: 800; font-size: 0.9rem;" data-i18n="cap_label">لون نص الترجمة:</div>
+            <div class="pill-group" id="captionColors" style="align-items: center;">
+              <button class="color-dot active" type="button" style="background: #fde047;" data-color="#fde047" aria-label="Yellow"></button>
+              <button class="color-dot" type="button" style="background: #ffffff;" data-color="#ffffff" aria-label="White"></button>
+              <button class="color-dot" type="button" style="background: #38bdf8;" data-color="#38bdf8" aria-label="Cyan"></button>
+              <button class="color-dot" type="button" style="background: #4ade80;" data-color="#4ade80" aria-label="Green"></button>
+              <button class="pill-btn" type="button" id="toggleCapBox" data-i18n="cap_box_btn">خلفية الترجمة: مفعّلة</button>
+            </div>
+
+            <div style="font-weight: 800; font-size: 0.9rem;" data-i18n="kinds_label">التصنيفات المدعومة في الاختيار الذكي:</div>
+            <div class="pill-group" style="margin-bottom: 0;">
+              <span class="tag-chip">Funny</span>
+              <span class="tag-chip">Q&amp;A</span>
+              <span class="tag-chip">Facts</span>
+              <span class="tag-chip">Advice</span>
+              <span class="tag-chip">Educational</span>
+              <span class="tag-chip">Inspirational</span>
+              <span class="tag-chip">Storytelling</span>
+              <span class="tag-chip">Tips &amp; How-to</span>
+              <span class="tag-chip">Opinion</span>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: center;">
+            <div class="short-frame" id="effectPreviewFrame" style="width: 238px; box-shadow: 0 26px 65px rgba(0,0,0,0.65);">
+              <div class="short-speaker"></div>
+              <div class="face-box face-1"></div>
+              <span class="short-tag" id="effectBadge">Original</span>
+              <div class="waveform" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="caption-box" id="playgroundCaption" data-i18n="fx_caption">تصميم احترافي جاهز للنشر ✨</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section>
+      <div class="container">
+        <div class="cta-banner reveal">
+          <div class="cta-logo">
+            <img src="ShortsMaker.ico" alt="Shorts Maker Icon" />
+          </div>
+          <h2 data-i18n="final_title">جاهز لمضاعفة محتواك القصير؟</h2>
+          <p data-i18n="final_desc">حمّل Shorts Maker الآن وابدأ بتحويل فيديوهاتك الطويلة إلى مقاطع Shorts عالية الجودة خلال دقائق.</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://sqpbj1.s.gy/shortsmakerdownload" target="_blank" rel="noopener" data-i18n="cta_download">تحميل أحدث إصدار</a>
+            <a class="btn btn-secondary" href="https://sqpbj1.s.gy/shortsmakertutorial" target="_blank" rel="noopener" data-i18n="cta_tutorial">شاهد فيديو الشرح</a>
+            <a class="btn btn-secondary" href="https://sqpbj1.s.gy/shortsmakersupport" target="_blank" rel="noopener" data-i18n="cta_support">الدعم الفني</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="ShortsMaker.ico" alt="Shorts Maker" />
+        <span><strong style="color: var(--text);">Shorts Maker</strong> — Developed by Mahmoud Assem (NanoSera Company)</span>
+      </div>
+      <div class="footer-links">
+        <a class="btn btn-secondary btn-sm" href="https://sqpbj1.s.gy/shortsmakersupport" target="_blank" rel="noopener" data-i18n="cta_support">الدعم الفني</a>
+        <a class="btn btn-secondary btn-sm" href="https://wa.me/201050375491" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn btn-secondary btn-sm" href="https://t.me/mhd_asem" target="_blank" rel="noopener">Telegram</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 1. Scroll Progress Bar
+    const scrollProgress = document.getElementById("scrollProgress");
+    window.addEventListener("scroll", () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = docHeight > 0 ? window.scrollY / docHeight : 0;
+      scrollProgress.style.transform = `scaleX(${Math.min(Math.max(ratio, 0), 1)})`;
+    }, { passive: true });
+
+    // 2. Subtle Floating Particle Canvas
+    const canvas = document.getElementById("particleCanvas");
+    const ctx = canvas.getContext("2d");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(48, Math.floor((canvas.width * canvas.height) / 28000));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.8 + 0.6,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        a: Math.random() * 0.45 + 0.15,
+      }));
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.y > canvas.height) p.y = 0;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(192, 132, 252, ${p.a})`;
+        ctx.fill();
+      }
+      if (!reduceMotion) requestAnimationFrame(animateParticles);
+    }
+
+    if (ctx && !reduceMotion) {
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+      animateParticles();
+    }
+
+    // 3. Scroll Reveal
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry, idx) => {
+          if (entry.isIntersecting) {
+            entry.target.style.transitionDelay = `${Math.min(idx * 55, 220)}ms`;
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    // 4. Card Spotlight Hover
+    document.querySelectorAll(".card").forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      });
+    });
+
+    // 5. Interactive Hero Feature Highlight Switcher
+    const featItems = Array.from(document.querySelectorAll(".feat-pill-item"));
+    const liveCaption = document.getElementById("liveCaption");
+    let currentFeature = 0;
+    let currentLang = "ar";
+    const captionsAr = [
+      "تتبع ذكي للوجه 🎯",
+      "ترجمة متحركة جذابة ✨",
+      "فلاتر سينمائية احترافية 🎬",
+      "أقوى لقطة في الفيديو 🔥",
+    ];
+    const captionsEn = [
+      "Smart face tracking 🎯",
+      "Animated custom captions ✨",
+      "Cinematic filters & audio 🎬",
+      "Best hook selected by AI 🔥",
+    ];
+
+    function setHeroFeature(idx) {
+      currentFeature = idx;
+      featItems.forEach((item, index) => {
+        item.classList.toggle("active", index === currentFeature);
+      });
+      if (liveCaption) {
+        liveCaption.textContent = (currentLang === "ar" ? captionsAr : captionsEn)[currentFeature];
+      }
+    }
+
+    featItems.forEach((item, index) => {
+      item.addEventListener("click", () => setHeroFeature(index));
+    });
+
+    setInterval(() => {
+      setHeroFeature((currentFeature + 1) % featItems.length);
+    }, 2600);
+
+    // 6. Face Count Switcher (1 / 2 / 3 Faces)
+    const faceSwitch = document.getElementById("faceSwitch");
+    const f1 = document.getElementById("face1");
+    const f2 = document.getElementById("face2");
+    const f3 = document.getElementById("face3");
+    if (faceSwitch && f1 && f2 && f3) {
+      faceSwitch.addEventListener("click", (e) => {
+        const btn = e.target.closest(".face-mode-btn");
+        if (!btn) return;
+        faceSwitch.querySelectorAll(".face-mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const count = Number(btn.dataset.faces);
+        if (count === 1) {
+          f1.style.cssText = "top:20%;left:50%;width:76px;height:84px;display:block;";
+          f2.style.display = "none";
+          f3.style.display = "none";
+        } else if (count === 2) {
+          f1.style.cssText = "top:22%;left:30%;width:56px;height:64px;display:block;";
+          f2.style.cssText = "top:22%;left:70%;width:56px;height:64px;display:block;";
+          f3.style.display = "none";
+        } else {
+          f1.style.cssText = "top:15%;left:50%;width:50px;height:56px;display:block;";
+          f2.style.cssText = "top:42%;left:28%;width:48px;height:54px;display:block;";
+          f3.style.cssText = "top:42%;left:72%;width:48px;height:54px;display:block;";
+        }
+      });
+    }
+
+    // 7. 3D Tilt on Hero Card
+    const tiltStage = document.getElementById("tiltStage");
+    const tiltCard = document.getElementById("tiltCard");
+    if (tiltStage && tiltCard && window.matchMedia("(pointer: fine)").matches) {
+      tiltStage.addEventListener("mousemove", (e) => {
+        const rect = tiltStage.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        tiltCard.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
+      });
+      tiltStage.addEventListener("mouseleave", () => {
+        tiltCard.style.transform = "rotateY(0deg) rotateX(0deg)";
+      });
+    }
+
+    // 8. Before / After Slider
+    const compareRange = document.getElementById("compareRange");
+    const compareAfter = document.getElementById("compareAfter");
+    const compareDivider = document.getElementById("compareDivider");
+    if (compareRange && compareAfter && compareDivider) {
+      compareRange.addEventListener("input", () => {
+        const val = compareRange.value;
+        compareAfter.style.clipPath = `inset(0 0 0 ${val}%)`;
+        compareDivider.style.left = `${val}%`;
+      });
+    }
+
+    // 9. Effects & Caption Playground
+    const effectPills = document.getElementById("effectPills");
+    const effectPreviewFrame = document.getElementById("effectPreviewFrame");
+    const effectBadge = document.getElementById("effectBadge");
+    if (effectPills && effectPreviewFrame && effectBadge) {
+      effectPills.addEventListener("click", (e) => {
+        const btn = e.target.closest(".pill-btn");
+        if (!btn) return;
+        effectPills.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        effectPreviewFrame.style.filter = btn.dataset.filter || "none";
+        effectBadge.textContent = btn.textContent.trim();
+      });
+    }
+
+    const captionColors = document.getElementById("captionColors");
+    const playgroundCaption = document.getElementById("playgroundCaption");
+    const toggleCapBox = document.getElementById("toggleCapBox");
+    let capBoxEnabled = true;
+
+    if (captionColors && playgroundCaption) {
+      captionColors.addEventListener("click", (e) => {
+        const dot = e.target.closest(".color-dot");
+        if (!dot) return;
+        captionColors.querySelectorAll(".color-dot").forEach((d) => d.classList.remove("active"));
+        dot.classList.add("active");
+        playgroundCaption.style.color = dot.dataset.color;
+      });
+    }
+
+    if (toggleCapBox && playgroundCaption) {
+      toggleCapBox.addEventListener("click", () => {
+        capBoxEnabled = !capBoxEnabled;
+        playgroundCaption.style.background = capBoxEnabled ? "rgba(15, 23, 42, 0.88)" : "transparent";
+        playgroundCaption.style.borderColor = capBoxEnabled ? "rgba(255, 255, 255, 0.18)" : "transparent";
+        playgroundCaption.style.boxShadow = capBoxEnabled ? "0 8px 20px rgba(0, 0, 0, 0.5)" : "none";
+        toggleCapBox.textContent = currentLang === "ar"
+          ? (capBoxEnabled ? "خلفية الترجمة: مفعّلة" : "خلفية الترجمة: مخفية")
+          : (capBoxEnabled ? "Caption Box: ON" : "Caption Box: OFF");
+      });
+    }
+
+    // 10. Bilingual AR / EN Toggle
+    const translations = {
+      en: {
+        nav_features: "Features",
+        nav_compare: "Before & After",
+        nav_effects: "Customize",
+        nav_support: "Support",
+        nav_download: "Download",
+        hero_badge: "All-in-One AI Shorts Creation Studio",
+        hero_title_1: "Smart power to create",
+        hero_title_2: "polished vertical Shorts",
+        hero_desc: "Everything you need to produce eye-catching 9:16 Shorts: automatic face tracking, customizable animated captions, cinematic filters, background music, and AI-selected viral moments.",
+        cta_download: "Download Latest Version",
+        cta_tutorial: "Watch Tutorial",
+        cta_support: "Support",
+        meta_1: "YouTube downloads up to 1080p",
+        meta_2: "Accurate local transcription",
+        meta_3: "Background tray & power actions",
+        chip_top: "Tracks up to 3 faces",
+        chip_bottom: "9 smart clip categories",
+        hf_1: "Smart speaker-tracking crop",
+        hf_2: "Animated captions with custom styles",
+        hf_3: "Cinematic filters & background audio",
+        hf_4: "AI-picked viral highlights",
+        feat_kicker: "Standout Features",
+        feat_title: "Everything you need to produce Shorts in one app",
+        feat_desc: "Built for creators, channels, and podcasters to turn long-form videos into high-quality vertical Shorts.",
+        f1_t: "Automatic Face Cropping",
+        f1_d: "Detects speakers accurately and automatically frames 1, 2, or 3 faces in vertical format.",
+        f2_t: "Customizable Captions",
+        f2_d: "Control font, size, text color, background box padding & corner radius, vertical position, and animation.",
+        f3_t: "Smart AI Clip Selection",
+        f3_d: "Extracts the most engaging moments across 9 content categories (Funny, Educational, Advice, Storytelling, and more).",
+        f4_t: "Background Audio, Images, Text & Outro",
+        f4_d: "Add background music with volume & auto-repeat controls, static images/logos, custom text overlays, and an optional outro.",
+        f5_t: "High-Accuracy Offline Transcription",
+        f5_d: "Converts speech to text locally with multiple speed and quality options tailored to your PC.",
+        f6_t: "YouTube Download & Visual Filters",
+        f6_d: "Download up to 1080p from YouTube or use local videos, with 5 cinematic effects and automatic settings saving.",
+        f7_t: "Flexible Content Import",
+        f7_d: "Start directly from YouTube URLs, local video files, or previously saved transcripts and clip lists.",
+        f8_t: "Background & Power Automation",
+        f8_d: "Runs quietly in the system tray and can Sleep, Hibernate, or Shut down your PC when finished.",
+        f9_t: "Live Progress & Logs",
+        f9_d: "Track every stage in real time with detailed logs and automatic persistence for all preferences.",
+        cmp_kicker: "See the transformation",
+        cmp_title: "From 16:9 widescreen to 9:16 vertical Short",
+        cmp_desc: "Drag the slider to compare the original video with the AI-framed Short.",
+        cmp_before: "Original 16:9",
+        cmp_after: "Output 9:16 + AI",
+        cmp_cap: "Ready-to-go Captions 🚀",
+        fx_kicker: "Interactive Playground",
+        fx_title: "Visual effects, caption styling & smart categories",
+        fx_desc: "Test visual filters and caption colors live, and explore all smart clip categories.",
+        fx_label: "Preview visual effects:",
+        cap_label: "Caption text color:",
+        cap_box_btn: "Caption Box: ON",
+        kinds_label: "Supported AI clip categories:",
+        fx_caption: "Ready-to-post vertical Short ✨",
+        final_title: "Ready to scale your short-form content?",
+        final_desc: "Download Shorts Maker today and turn long-form videos into polished vertical Shorts in minutes.",
+      },
+    };
+
+    const arDefaults = {};
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      arDefaults[el.dataset.i18n] = el.textContent;
+    });
+
+    const langToggle = document.getElementById("langToggle");
+    langToggle.addEventListener("click", () => {
+      currentLang = currentLang === "ar" ? "en" : "ar";
+      const isEn = currentLang === "en";
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = isEn ? "ltr" : "rtl";
+      document.body.classList.toggle("ltr", isEn);
+      langToggle.textContent = isEn ? "AR" : "EN";
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.dataset.i18n;
+        el.textContent = isEn ? translations.en[key] : arDefaults[key];
+      });
+      if (toggleCapBox) {
+        toggleCapBox.textContent = isEn
+          ? (capBoxEnabled ? "Caption Box: ON" : "Caption Box: OFF")
+          : (capBoxEnabled ? "خلفية الترجمة: مفعّلة" : "خلفية الترجمة: مخفية");
+      }
+      setHeroFeature(currentFeature);
+    });
+  </script>
+</body>
+</html>
