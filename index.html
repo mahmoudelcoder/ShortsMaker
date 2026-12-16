@@ -423,31 +423,17 @@
       border-radius: 5px;
     }
 
-    .face-mode-switch {
-      display: flex;
-      gap: 4px;
-      background: rgba(255,255,255,0.05);
-      padding: 3px;
-      border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.08);
-    }
-
-    .face-mode-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-family: inherit;
+    .face-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(34, 197, 94, 0.12);
+      color: #86efac;
       font-size: 0.72rem;
       font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .face-mode-btn.active {
-      background: var(--primary);
-      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 197, 94, 0.3);
     }
 
     .mockup-body {
@@ -554,8 +540,6 @@
     }
 
     .face-1 { top: 20%; left: 50%; width: 76px; height: 84px; transform: translateX(-50%); }
-    .face-2 { top: 22%; left: 26%; width: 52px; height: 60px; transform: translateX(-50%); display: none; animation-delay: -1.2s; }
-    .face-3 { top: 22%; left: 74%; width: 52px; height: 60px; transform: translateX(-50%); display: none; animation-delay: -2.4s; }
 
     @keyframes faceTrack {
       0%, 100% { transform: translate(-50%, 0); }
@@ -1037,7 +1021,7 @@
             <span class="gradient-text" data-i18n="hero_title_2">مقاطع Shorts احترافية</span>
           </h1>
           <p data-i18n="hero_desc">
-            كل ما تحتاجه لإنتاج مقاطع عمودية 9:16 تخطف الأنظار: تتبع تلقائي للوجوه، ترجمة متحركة بتصميمك الخاص، فلاتر سينمائية، موسيقى خلفية، واختيار ذكي لأقوى اللحظات في فيديوهاتك.
+            كل ما تحتاجه لإنتاج مقاطع عمودية 9:16 تخطف الأنظار: تتبع تلقائي ذكي للوجه، ترجمة متحركة بتصميمك الخاص، فلاتر سينمائية، موسيقى خلفية، واختيار ذكي لأقوى اللحظات في فيديوهاتك.
           </p>
           <div class="hero-cta">
             <a class="btn btn-primary" href="https://sqpbj1.s.gy/shortsmakerdownload" target="_blank" rel="noopener">
@@ -1073,7 +1057,7 @@
         <div class="preview-stage reveal" id="tiltStage">
           <div class="floating-chip chip-top">
             <span class="pulse-dot"></span>
-            <span data-i18n="chip_top">تتبع تلقائي حتى 3 وجوه</span>
+            <span data-i18n="chip_top">تتبع ذكي لأدق وجه</span>
           </div>
           <div class="app-card" id="tiltCard">
             <div class="window-bar">
@@ -1081,17 +1065,13 @@
                 <img src="ShortsMaker.ico" alt="Shorts Maker" />
                 <span>Shorts Maker</span>
               </div>
-              <div class="face-mode-switch" id="faceSwitch">
-                <button class="face-mode-btn active" type="button" data-faces="1">1 Face</button>
-                <button class="face-mode-btn" type="button" data-faces="2">2 Faces</button>
-                <button class="face-mode-btn" type="button" data-faces="3">3 Faces</button>
-              </div>
+              <div class="face-mode-badge" data-i18n="face_badge">Auto Focus • 9:16</div>
             </div>
             <div class="mockup-body">
               <div class="feature-highlights" id="heroFeatures">
                 <div class="feat-pill-item active" data-idx="0">
                   <span class="feat-pill-dot">🎯</span>
-                  <span data-i18n="hf_1">قص ذكي يتتبع المتحدثين</span>
+                  <span data-i18n="hf_1">قص ذكي يتتبع المتحدث تلقائياً</span>
                 </div>
                 <div class="feat-pill-item" data-idx="1">
                   <span class="feat-pill-dot">✨</span>
@@ -1111,8 +1091,6 @@
                 <div class="short-speaker"></div>
                 <div class="face-boxes">
                   <div class="face-box face-1" id="face1"></div>
-                  <div class="face-box face-2" id="face2"></div>
-                  <div class="face-box face-3" id="face3"></div>
                 </div>
                 <span class="short-tag">9:16 • 1080p</span>
                 <div class="waveform" aria-hidden="true">
@@ -1145,8 +1123,8 @@
             <div class="icon-box">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             </div>
-            <h3 data-i18n="f1_t">تتبع وقص تلقائي للوجوه</h3>
-            <p data-i18n="f1_d">يكتشف المتحدثين بدقة عالية ويدعم إظهار 1 أو 2 أو 3 وجوه في الإطار العمودي تلقائياً.</p>
+            <h3 data-i18n="f1_t">تتبع وقص تلقائي للوجه</h3>
+            <p data-i18n="f1_d">يفحص كل إطارات الفيديو لاكتشاف المتحدث وتتبعه بسلاسة مع اختيار الوجه الأكثر ثقة في الإطار العمودي تلقائياً.</p>
           </article>
 
           <article class="card reveal">
@@ -1457,35 +1435,7 @@
       setHeroFeature((currentFeature + 1) % featItems.length);
     }, 2600);
 
-    // 6. Face Count Switcher (1 / 2 / 3 Faces)
-    const faceSwitch = document.getElementById("faceSwitch");
-    const f1 = document.getElementById("face1");
-    const f2 = document.getElementById("face2");
-    const f3 = document.getElementById("face3");
-    if (faceSwitch && f1 && f2 && f3) {
-      faceSwitch.addEventListener("click", (e) => {
-        const btn = e.target.closest(".face-mode-btn");
-        if (!btn) return;
-        faceSwitch.querySelectorAll(".face-mode-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const count = Number(btn.dataset.faces);
-        if (count === 1) {
-          f1.style.cssText = "top:20%;left:50%;width:76px;height:84px;display:block;";
-          f2.style.display = "none";
-          f3.style.display = "none";
-        } else if (count === 2) {
-          f1.style.cssText = "top:22%;left:30%;width:56px;height:64px;display:block;";
-          f2.style.cssText = "top:22%;left:70%;width:56px;height:64px;display:block;";
-          f3.style.display = "none";
-        } else {
-          f1.style.cssText = "top:15%;left:50%;width:50px;height:56px;display:block;";
-          f2.style.cssText = "top:42%;left:28%;width:48px;height:54px;display:block;";
-          f3.style.cssText = "top:42%;left:72%;width:48px;height:54px;display:block;";
-        }
-      });
-    }
-
-    // 7. 3D Tilt on Hero Card
+    // 6. 3D Tilt on Hero Card
     const tiltStage = document.getElementById("tiltStage");
     const tiltCard = document.getElementById("tiltCard");
     if (tiltStage && tiltCard && window.matchMedia("(pointer: fine)").matches) {
@@ -1572,7 +1522,8 @@
         meta_1: "YouTube downloads up to 1080p",
         meta_2: "Accurate local transcription",
         meta_3: "Background tray & power actions",
-        chip_top: "Tracks up to 3 faces",
+        chip_top: "Smart single-face tracking",
+        face_badge: "Auto Focus • 9:16",
         chip_bottom: "9 smart clip categories",
         hf_1: "Smart speaker-tracking crop",
         hf_2: "Animated captions with custom styles",
@@ -1582,7 +1533,7 @@
         feat_title: "Everything you need to produce Shorts in one app",
         feat_desc: "Built for creators, channels, and podcasters to turn long-form videos into high-quality vertical Shorts.",
         f1_t: "Automatic Face Cropping",
-        f1_d: "Detects speakers accurately and automatically frames 1, 2, or 3 faces in vertical format.",
+        f1_d: "Scans every frame to detect and smoothly track the highest-confidence speaker in vertical 9:16 format.",
         f2_t: "Customizable Captions",
         f2_d: "Control font, size, text color, background box padding & corner radius, vertical position, and animation.",
         f3_t: "Smart AI Clip Selection",
